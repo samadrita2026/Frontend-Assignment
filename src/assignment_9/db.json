@@ -1,0 +1,19 @@
+
+{
+  "blogs": [
+    {
+      "id": "1",
+      "title": "Introduction to React",
+      "content": "React is a JavaScript library used to build user interfaces. It helps developers create reusable components and interactive web applications.",
+      "author": "Samadrita",
+      "date": "2026-12-17"
+    },
+    {
+      "id": "2",
+      "title": "Importance of Technology",
+      "content": "Technology plays an important role in modern society. It improves communication, education, healthcare and business.",
+      "author": "Student",
+      "date": "2026-12-17"
+    }
+  ]
+}

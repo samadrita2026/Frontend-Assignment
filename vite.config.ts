@@ -17,7 +17,10 @@ export default defineConfig({
         assignment_5:fileURLToPath(new URL('./src/assignment_5/cart.html',import.meta.url )),
         assignment_6:fileURLToPath(new URL('./src/assignment_6/task.html',import.meta.url )),
         assignment_7:fileURLToPath(new URL('./src/assignment_7/authen.html',import.meta.url )),
-        
+        assignment_8:fileURLToPath(new URL('./src/assignment_8/tracker.html',import.meta.url )),
+        assignment_9:fileURLToPath(new URL('./src/assignment_9/blog.html',import.meta.url )),
+        assignment_10:fileURLToPath(new URL('./src/assignment_10/movie.html',import.meta.url )),
+        assignment_11:fileURLToPath(new URL('./src/assignment_11/react.html',import.meta.url )),
       }
     }
   }

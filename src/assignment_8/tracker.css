@@ -1,0 +1,22 @@
+.expense-app { background: #f1f5f9; min-height: 100vh; padding: 25px; }
+.expense-app .summary-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 18px; margin: 25px 0;
+}
+.expense-app .summary-card {
+  background: white; padding: 22px; border-radius: 16px;
+  box-shadow: 0 5px 20px #0f172a0b; border-bottom: 4px solid #6366f1;
+}
+.expense-app .summary-card.income { border-color: #16a34a; }
+.expense-app .summary-card.expense { border-color: #ef4444; }
+.expense-app .summary-card h2 { font-size: 25px; margin-top: 8px; }
+.expense-app .expense-form {
+  background: white; padding: 25px; border-radius: 16px; margin-bottom: 25px;
+}
+.expense-app .chart-card {
+  background: white; padding: 22px; border-radius: 16px;
+  min-height: 300px; box-shadow: 0 5px 20px #0f172a0b;
+}
+.expense-app .expense-table { overflow-x: auto; background: white; padding: 20px; border-radius: 16px; }
+.expense-app .amount-positive { color: #16a34a; font-weight: 800; }
+.expense-app .amount-negative { color: #dc2626; font-weight: 800; }

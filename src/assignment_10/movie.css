@@ -1,0 +1,29 @@
+.movie-app {
+  background: #10111b; color: #f8fafc;
+  min-height: 100vh; padding: 30px 5%;
+}
+.movie-app .movie-heading { text-align: center; padding: 35px 0; }
+.movie-app .movie-heading h1 { color: #facc15; font-size: clamp(30px, 5vw, 46px); }
+.movie-app .movie-search {
+  display: flex; gap: 10px; max-width: 650px; margin: 20px auto 35px;
+}
+.movie-app input {
+  background: #252638; color: white; border-color: #3b3d50;
+}
+.movie-app .movie-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 22px;
+}
+.movie-app .movie-card {
+  background: #1d1e2c; border-radius: 14px; overflow: hidden;
+  border: 1px solid #303144; transition: .25s;
+}
+.movie-app .movie-card:hover { transform: scale(1.03); border-color: #facc15; }
+.movie-app .movie-card img {
+  width: 100%; height: 260px; object-fit: cover;
+}
+.movie-app .movie-info { padding: 14px; }
+.movie-app .movie-info h3 { color: #fff; font-size: 15px; }
+.movie-app .rating { color: #facc15; font-weight: 800; margin-top: 7px; }
+.movie-app button { background: #eab308; color: #18181b; }
+.movie-app button:hover { background: #facc15; }
