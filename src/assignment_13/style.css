@@ -1,0 +1,262 @@
+
+import {
+  configureStore,
+  createSlice,
+  createAsyncThunk,
+  createSelector,
+  type Middleware
+} from "@reduxjs/toolkit";
+
+import { useDispatch, useSelector } from "react-redux";
+
+export type Student = {
+  id: string;
+  name: string;
+  department: string;
+  semester: string;
+  section: string;
+  email: string;
+};
+
+export type Status = "P" | "A" | "PL" | "E";
+
+export type AttendanceRecord = {
+  id: string;
+  studentId: string;
+  subject: string;
+  date: string;
+  semester: string;
+  section: string;
+  status: Status;
+};
+
+const defaultStudents: Student[] = [
+  { id: "ST001", name: "Aarav Sharma", department: "BCA", semester: "6", section: "A", email: "aarav@example.com" },
+  { id: "ST002", name: "Diya Das", department: "BCA", semester: "6", section: "A", email: "diya@example.com" },
+  { id: "ST003", name: "Ishaan Roy", department: "BCA", semester: "6", section: "A", email: "ishaan@example.com" },
+  { id: "ST004", name: "Mira Sen", department: "BBA", semester: "4", section: "B", email: "mira@example.com" },
+  { id: "ST005", name: "Kabir Ghosh", department: "BCA", semester: "4", section: "B", email: "kabir@example.com" },
+  { id: "ST006", name: "Ananya Paul", department: "BBA", semester: "6", section: "A", email: "ananya@example.com" }
+];
+
+const savedData = localStorage.getItem("a13-data");
+const previousData = savedData ? JSON.parse(savedData) : null;
+
+// STUDENT SLICE
+const studentSlice = createSlice({
+  name: "students",
+
+  initialState: {
+    items: (previousData?.students ?? defaultStudents) as Student[]
+  },
+
+  reducers: {
+    addStudent: (state, action) => {
+      state.items.push(action.payload);
+    },
+
+    updateStudent: (state, action) => {
+      const index = state.items.findIndex(
+        student => student.id === action.payload.id
+      );
+
+      if (index !== -1) {
+        state.items[index] = action.payload;
+      }
+    },
+
+    deleteStudent: (state, action) => {
+      state.items = state.items.filter(
+        student => student.id !== action.payload
+      );
+    }
+  }
+});
+
+export const {
+  addStudent,
+  updateStudent,
+  deleteStudent
+} = studentSlice.actions;
+
+// ATTENDANCE SLICE
+export const saveAttendance = createAsyncThunk(
+  "attendance/save",
+  async (records: AttendanceRecord[]) => {
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return records;
+  }
+);
+
+const attendanceSlice = createSlice({
+  name: "attendance",
+
+  initialState: {
+    records: (previousData?.records ?? []) as AttendanceRecord[],
+    status: "idle" as "idle" | "saving" | "saved" | "error",
+    error: ""
+  },
+
+  reducers: {
+    markAttendance: (state, action) => {
+      const record = action.payload as AttendanceRecord;
+
+      const index = state.records.findIndex(
+        item => item.id === record.id
+      );
+
+      if (index !== -1) {
+        state.records[index] = record;
+      } else {
+        state.records.push(record);
+      }
+    },
+
+    removeStudentRecords: (state, action) => {
+      state.records = state.records.filter(
+        record => record.studentId !== action.payload
+      );
+    }
+  },
+
+  extraReducers: builder => {
+    builder
+      .addCase(saveAttendance.pending, state => {
+        state.status = "saving";
+        state.error = "";
+      })
+
+      .addCase(saveAttendance.fulfilled, (state, action) => {
+        action.payload.forEach(record => {
+          const index = state.records.findIndex(
+            item => item.id === record.id
+          );
+
+          if (index !== -1) {
+            state.records[index] = record;
+          } else {
+            state.records.push(record);
+          }
+        });
+
+        state.status = "saved";
+      })
+
+      .addCase(saveAttendance.rejected, (state, action) => {
+        state.status = "error";
+        state.error = action.error.message || "Save failed";
+      });
+  }
+});
+
+export const {
+  markAttendance,
+  removeStudentRecords
+} = attendanceSlice.actions;
+
+// FILTER SLICE
+const filterSlice = createSlice({
+  name: "filters",
+
+  initialState: {
+    search: "",
+    department: "All",
+    semester: "All",
+    section: "All",
+    date: new Date().toISOString().slice(0, 10),
+    subject: "Data Analytics",
+    reportStudent: "All",
+    reportSubject: "All",
+    reportSemester: "All",
+    fromDate: "",
+    toDate: "",
+    threshold: 45
+  },
+
+  reducers: {
+    setFilter: (state, action) => {
+      (state as any)[action.payload.key] = action.payload.value;
+    }
+  }
+});
+
+export const { setFilter } = filterSlice.actions;
+
+// REDUX LOGGER MIDDLEWARE
+const logger: Middleware = () => next => action => {
+  const result = next(action);
+
+  if (import.meta.env.DEV) {
+    console.log("Assignment 13 Redux:", action);
+  }
+
+  return result;
+};
+
+// STORE
+export const store = configureStore({
+  reducer: {
+    students: studentSlice.reducer,
+    attendance: attendanceSlice.reducer,
+    filters: filterSlice.reducer
+  },
+
+  middleware: getDefaultMiddleware =>
+    getDefaultMiddleware().concat(logger)
+});
+
+store.subscribe(() => {
+  const state = store.getState();
+
+  localStorage.setItem(
+    "a13-data",
+    JSON.stringify({
+      students: state.students.items,
+      records: state.attendance.records
+    })
+  );
+});
+
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;
+
+export const useAppDispatch = () => useDispatch<AppDispatch>();
+
+export const useAppSelector = <T,>(
+  selector: (state: RootState) => T
+) => useSelector(selector);
+
+// SELECTORS
+export const selectStudents = createSelector(
+  [
+    (state: RootState) => state.students.items,
+    (state: RootState) => state.filters
+  ],
+
+  (students, filters) =>
+    students.filter(student =>
+      (
+        student.id.toLowerCase().includes(filters.search.toLowerCase()) ||
+        student.name.toLowerCase().includes(filters.search.toLowerCase())
+      ) &&
+      (filters.department === "All" || student.department === filters.department) &&
+      (filters.semester === "All" || student.semester === filters.semester) &&
+      (filters.section === "All" || student.section === filters.section)
+    )
+);
+
+export const selectRecords = createSelector(
+  [
+    (state: RootState) => state.attendance.records,
+    (state: RootState) => state.filters
+  ],
+
+  (records, filters) =>
+    records.filter(record =>
+      (filters.reportStudent === "All" || record.studentId === filters.reportStudent) &&
+      (filters.reportSubject === "All" || record.subject === filters.reportSubject) &&
+      (filters.reportSemester === "All" || record.semester === filters.reportSemester) &&
+      (!filters.fromDate || record.date >= filters.fromDate) &&
+      (!filters.toDate || record.date <= filters.toDate)
+    )
+);

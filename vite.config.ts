@@ -21,6 +21,8 @@ export default defineConfig({
         assignment_9:fileURLToPath(new URL('./src/assignment_9/blog.html',import.meta.url )),
         assignment_10:fileURLToPath(new URL('./src/assignment_10/movie.html',import.meta.url )),
         assignment_11:fileURLToPath(new URL('./src/assignment_11/react.html',import.meta.url )),
+        assignment_12:fileURLToPath(new URL('./src/assignment_12/toolkit.html',import.meta.url )),
+        assignment_13:fileURLToPath(new URL('./src/assignment_13/redux.html',import.meta.url )),
       }
     }
   }

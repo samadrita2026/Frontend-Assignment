@@ -1,22 +1,405 @@
-.expense-app { background: #f1f5f9; min-height: 100vh; padding: 25px; }
-.expense-app .summary-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 18px; margin: 25px 0;
+:root {
+  --bg-page: #f5f7fb;
+  --bg-card: #ffffff;
+  --bg-muted: #f8fafc;
+  --text-main: #0f172a;
+  --text-sub: #475569;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --border-input: #cbd5e1;
+
+  --blue: #2563eb;
+  --blue-hover: #1d4ed8;
+  --blue-soft: #eff6ff;
+  --blue-text: #2563eb;
+
+  --green: #16a34a;
+  --green-soft: #dcfce7;
+  --green-text: #15803d;
+
+  --red: #dc2626;
+  --red-soft: #fee2e2;
+  --red-text: #b91c1c;
+
+  --dark: #1e293b;
+  --dark-hover: #0f172a;
+
+  --radius-card: 12px;
+  --radius-btn: 7px;
+  --radius-input: 7px;
+  --radius-pill: 999px;
+  --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
-.expense-app .summary-card {
-  background: white; padding: 22px; border-radius: 16px;
-  box-shadow: 0 5px 20px #0f172a0b; border-bottom: 4px solid #6366f1;
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
-.expense-app .summary-card.income { border-color: #16a34a; }
-.expense-app .summary-card.expense { border-color: #ef4444; }
-.expense-app .summary-card h2 { font-size: 25px; margin-top: 8px; }
-.expense-app .expense-form {
-  background: white; padding: 25px; border-radius: 16px; margin-bottom: 25px;
+
+body {
+  margin: 0;
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
 }
-.expense-app .chart-card {
-  background: white; padding: 22px; border-radius: 16px;
-  min-height: 300px; box-shadow: 0 5px 20px #0f172a0b;
+
+/* Page Container */
+.tracker-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 24px 48px;
 }
-.expense-app .expense-table { overflow-x: auto; background: white; padding: 20px; border-radius: 16px; }
-.expense-app .amount-positive { color: #16a34a; font-weight: 800; }
-.expense-app .amount-negative { color: #dc2626; font-weight: 800; }
+
+/* Top Header */
+.tracker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.tracker-header h1 {
+  margin: 0;
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+}
+
+.tracker-header p {
+  margin: 4px 0 2px;
+  font-size: 0.92rem;
+  color: var(--text-sub);
+}
+
+.student-tag {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+/* Summary Row */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.summary-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-card);
+}
+
+.summary-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-sub);
+  margin-bottom: 8px;
+}
+
+.summary-amount {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-main);
+  margin-bottom: 10px;
+}
+
+.summary-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.summary-badge.income {
+  background: var(--green-soft);
+  color: var(--green-text);
+}
+
+.summary-badge.expense {
+  background: var(--red-soft);
+  color: var(--red-text);
+}
+
+.summary-badge.balance {
+  background: var(--blue-soft);
+  color: var(--blue-text);
+}
+
+/* Section Panels (Add Transaction & Search/Filter) */
+.panel-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  margin-bottom: 20px;
+}
+
+.panel-title {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+/* Add Transaction Form */
+.entry-form {
+  display: grid;
+  grid-template-columns: 2.1fr 0.9fr 1fr 1.6fr 1.1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field-group label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+
+/* Search & Filter Bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.quick-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.pill-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-input);
+  background: var(--bg-card);
+  color: var(--text-sub);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pill-btn:hover {
+  background: var(--bg-muted);
+  color: var(--text-main);
+}
+
+.pill-btn.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+/* Inputs & Selects */
+input,
+select {
+  height: 38px;
+  padding: 0 11px;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--border-input);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-size: 0.88rem;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input::placeholder {
+  color: #94a3b8;
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+}
+
+/* Buttons */
+button {
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-primary {
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--radius-btn);
+  border: none;
+  background: var(--blue);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn-primary:hover {
+  background: var(--blue-hover);
+}
+
+.btn-dark {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-btn);
+  border: none;
+  background: var(--dark);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-dark:hover {
+  background: var(--dark-hover);
+}
+
+.btn-danger {
+  padding: 5px 12px;
+  border-radius: 6px;
+  border: none;
+  background: var(--red);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+}
+
+/* Charts Grid */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.chart-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.chart-box h3 {
+  margin: 0 0 12px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.chart-inner {
+  width: 100%;
+  height: 230px;
+}
+
+/* Recent Transactions Table */
+.table-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 600px;
+}
+
+th {
+  padding: 11px 14px;
+  background: var(--bg-muted);
+  color: var(--text-sub);
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+
+td {
+  padding: 13px 14px;
+  font-size: 0.88rem;
+  color: var(--text-main);
+  border-bottom: 1px solid #f1f5f9;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: #f8fafc;
+}
+
+.amount-income {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.amount-expense {
+  color: var(--red);
+  font-weight: 700;
+}
+
+/* Responsive Layout */
+@media (max-width: 1024px) {
+  .summary-grid,
+  .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .entry-form {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .entry-form .btn-primary {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .tracker-container {
+    padding: 18px 14px 36px;
+  }
+
+  .tracker-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .entry-form {
+    grid-template-columns: 1fr;
+  }
+}
